@@ -38,9 +38,9 @@ attach 模式：`mode: attach` + `endpoint`（HTTP(S)/WS(S) 调试端点），�
 
 ## 依赖
 
-- npm（安装时自动拉取）：`@deepseek-ai/dsh-browser-use@>=0.2.2-0 <0.2.4-0`、`@deepseek-ai/dsh-experimental-browser-use-playwright-mcp@>=0.2.2-0 <0.2.4-0`（内含 `@playwright/mcp`）。
-- DSH peer（由运行时提供）：`@deepseek-ai/cordis` `~4.1.0`；`dsh-agent` / `dsh-tools` / `dsh-system-prompt` / `dsh-working-directory` `>=0.2.2-0 <0.2.4-0`。
-- 依赖版本范围 `>=0.2.2-0 <0.2.4-0`：0.2.2 与 0.2.3 系列内任意版本（含 alpha、rc 与稳定版）的 DSH 均可通过安装器的 peer 校验；DSH 进入 0.2.4 后需同步更新。
+- npm（安装时自动拉取）：`@deepseek-ai/dsh-browser-use@>=0.3.0-0 <0.4.0-0`、`@deepseek-ai/dsh-experimental-browser-use-playwright-mcp@>=0.3.0-0 <0.4.0-0`（内含 `@playwright/mcp`）。
+- DSH peer（由运行时提供）：`@deepseek-ai/cordis` `~4.2.0`；`dsh-agent` / `dsh-tools` / `dsh-system-prompt` / `dsh-working-directory` `>=0.3.0-0 <0.4.0-0`。
+- 依赖版本范围 `>=0.3.0-0 <0.4.0-0`：0.3.x 系列内任意版本（含 alpha、rc 与稳定版）的 DSH 均可通过安装器的 peer 校验；DSH 进入 0.4.0 后需同步更新。
 
 ## 前提与互斥
 

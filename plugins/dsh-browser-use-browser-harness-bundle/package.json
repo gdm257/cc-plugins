@@ -1,6 +1,6 @@
 {
   "name": "@gdm257/dsh-browser-use-browser-harness-bundle",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "type": "module",
   "exports": {
@@ -15,14 +15,14 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.1.0",
-    "@deepseek-ai/dsh-agent": ">=0.2.2-0 <0.2.4-0",
-    "@deepseek-ai/dsh-system-prompt": ">=0.2.2-0 <0.2.4-0"
+    "@deepseek-ai/cordis": "^4.1.0",
+    "@deepseek-ai/dsh-agent": ">=0.3.0-0 <0.4.0-0",
+    "@deepseek-ai/dsh-system-prompt": ">=0.3.0-0 <0.4.0-0"
   },
   "dependencies": {
-    "@deepseek-ai/dsh-browser-use": ">=0.2.2-0 <0.2.4-0",
-    "@deepseek-ai/dsh-experimental-browser-use-runtime": ">=0.2.2-0 <0.2.4-0",
-    "@deepseek-ai/dsh-tools": ">=0.2.2-0 <0.2.4-0",
-    "@deepseek-ai/schemastery": "3.19.0"
+    "@deepseek-ai/dsh-browser-use": ">=0.3.0-0 <0.4.0-0",
+    "@deepseek-ai/dsh-experimental-browser-use-runtime": ">=0.3.0-0 <0.4.0-0",
+    "@deepseek-ai/dsh-tools": ">=0.3.0-0 <0.4.0-0",
+    "@deepseek-ai/schemastery": "^3.19.0"
   }
 }
