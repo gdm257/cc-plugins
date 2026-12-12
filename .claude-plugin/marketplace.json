@@ -32,10 +32,6 @@
       "source": "./plugins/filelu-skills"
     },
     {
-      "name": "openspec-skills",
-      "source": "./plugins/openspec-skills"
-    },
-    {
       "name": "steering-skills",
       "source": "./plugins/steering-skills"
     },
