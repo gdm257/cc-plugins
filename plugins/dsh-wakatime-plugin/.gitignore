@@ -1,0 +1,25 @@
+# Agent Runtime
+# AGENTS.md 与 version.index.md 自项目初始化起即入库(见项目信息文档「文档入库策略」), 不作为忽略项
+AGENTS.project.md
+
+# temporary
+temp/
+tmp/
+.agent/
+.agents/
+.skills/
+
+# build & release
+build/
+# fork 随源码提交构建产物,安装时不必再跑 prepare
+!dist/
+release/
+releases/
+*.tgz
+
+# dependencies
+node_modules/
+.pnpm-store/
+
+# docs for some versions
+v*-*.md

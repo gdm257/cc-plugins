@@ -1,0 +1,885 @@
+/*
+ * WakaTime 标签页样式
+ * 作者: JularDepick
+ *
+ * 视觉基准为 dsh web 官方界面:内容直接铺在 tab 根元素下,不再自建卡片,
+ * 左右内边距随内容列宽度自适应: clamp(12px, 6cqi, 60px)(上限旋钮 --wakatime-tab-inline-padding),
+ * 不做内容列最大宽度约束;
+ * 分区之间用 0.5px 分隔线区分。
+ * 宽度自适应:内容列声明为容器(container-type: inline-size),宿主拖动宽度手柄
+ * 调整对话区域宽度时,由 @container 规则重排列宽、让信息列换行,避免横向溢出与
+ * 无意义截断(容器只包内容列,不包提示层,以免布局包含影响 position: fixed)。
+ * 字设与配色继承 profile:字号/行高/字重取 --dsw-font-* 令牌,
+ * 颜色取 --dsw-alias-* 语义令牌,不写死颜色与像素字号。
+ * 控件形态照抄官方 dsh-client-ui-primitives 的标记与样式
+ * (官方守则禁止外部插件 value-import 该包),间距按官方页面字面 px。
+ */
+
+/* ---------- 根容器与分区列 ---------- */
+
+.tab {
+  box-sizing: border-box;
+  width: 100%;
+  /* 左右留白上限:宽窗口下保持 60px(可按需调整的设计细节) */
+  --wakatime-tab-inline-padding: 60px;
+  /* 表格字号放大倍数(单一旋钮):相对官方表格字设整体放大,行高同比 */
+  --wakatime-table-font-scale: 1.5;
+  padding: 12px 0 24px;
+  color: var(--dsw-alias-label-primary);
+  font: var(--dsw-font-s-14);
+}
+
+/* 内容列同时是宽度查询容器:窄宽度下的自适应规则都挂在它下面 */
+.column {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  container-type: inline-size;
+  container-name: wakatime-tab;
+}
+
+/* 左右留白随内容列宽度收缩:宽窗口封顶 60px,窄窗口按 6cqi 递减但不小于 12px,
+   避免固定 60px 在窄对话区域里吃掉可用宽度(cqi 相对上面的查询容器取值);
+   留白放在内容包裹层上,分区之间的 0.5px 分隔线才不会被铺到 tab 两侧 */
+.content {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  padding-inline: clamp(12px, 6cqi, var(--wakatime-tab-inline-padding));
+}
+
+/* ---------- 顶部工具条(左侧只读账号状态,右侧配置视图切换入口) ---------- */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  row-gap: 8px;
+  min-width: 0;
+}
+
+/* 切换按钮始终靠右(工具条左侧留给只读账号状态),且不参与压缩 */
+.toolbarEnd {
+  flex: none;
+  margin-left: auto;
+}
+
+/* 只读账号状态:状态标签 + 账号名(过长省略,不参与写操作) */
+.statusLine {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.statusText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 分区:无卡片材质,靠分隔线与间距区分 */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 0;
+}
+
+.section + .section {
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  row-gap: 8px;
+  min-width: 0;
+}
+
+.sectionTitle {
+  margin: 0;
+  font: var(--dsw-font-s-strong-14);
+  color: var(--dsw-alias-label-primary);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  row-gap: 6px;
+  flex: none;
+}
+
+/* ---------- 状态标签(官方 Tag 形态) ---------- */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  corner-shape: round;
+  padding: 1px 8px;
+  font: var(--dsw-font-xxxs-strong-11);
+  white-space: nowrap;
+}
+
+.tag[data-tone='success'] {
+  background: color-mix(in srgb, var(--dsw-alias-state-success-primary) 10%, transparent);
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.tag[data-tone='outline'] {
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.tag[data-tone='danger'] {
+  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent);
+  color: var(--dsw-alias-state-error-primary);
+}
+
+/* 上报被拒提示条: 凭证无效时在主视图常驻, 推送恢复后自动消失 */
+.banner {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border: 0.5px solid var(--dsw-alias-state-error-primary);
+  border-radius: var(--dsw-radius-md);
+  color: var(--dsw-alias-label-secondary);
+  font: var(--dsw-font-xxs-12);
+}
+
+.bannerTitle {
+  color: var(--dsw-alias-state-error-primary);
+  font: var(--dsw-font-xxs-strong-12);
+}
+
+/* ---------- 文本 ---------- */
+
+.muted {
+  margin: 0;
+  font: var(--dsw-font-xxs-12);
+  color: var(--dsw-alias-label-tertiary);
+}
+
+.ok {
+  margin: 0;
+  font: var(--dsw-font-xxs-12);
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.error {
+  margin: 0;
+  font: var(--dsw-font-xxs-12);
+  color: var(--dsw-alias-state-error-primary);
+}
+
+/* ---------- 按钮(照抄官方 Button:md 36/R12、sm 28/R8) ---------- */
+
+.button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: none;
+  border-radius: var(--dsw-radius-md);
+  cursor: pointer;
+  font: var(--dsw-font-s-14);
+  color: var(--dsw-alias-label-primary);
+  background: transparent;
+  padding: 0 14px;
+  height: 36px;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.button:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 1px;
+}
+
+/* 紧凑控件在实心与描边两种形态下尺寸一致 */
+.buttonSm {
+  height: 28px;
+  font: var(--dsw-font-xxs-12);
+  padding: 0 10px;
+  border-radius: var(--dsw-radius-sm);
+}
+
+.buttonPrimary {
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-foreground);
+}
+
+.buttonPrimary:hover:not(:disabled) {
+  background: var(--dsw-alias-button-primary-hover);
+}
+
+.buttonOutline {
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  background: transparent;
+}
+
+.buttonOutline:hover:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.buttonDanger {
+  background: var(--dsw-alias-state-error-primary);
+  color: var(--dsw-alias-label-primary-foreground);
+}
+
+.buttonDanger:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+/* ---------- 表格(照抄官方 trajectory 表格,文本按项目规范居中) ----------
+   字号在官方字设基础上按 --wakatime-table-font-scale 整体放大(默认 1.5 倍),
+   行高同比放大,行盒由 30px 放宽到 40px;
+   边框由配置项「显示表格边框」驱动(data-bordered),默认开启。 */
+
+.table {
+  width: 100%;
+  min-width: 0;
+  border-spacing: 0;
+  font: var(--dsw-font-xxs-12);
+  font-size: calc(var(--dsw-font-xxs-12-font-size) * var(--wakatime-table-font-scale));
+  line-height: calc(var(--dsw-font-xxs-12-line-height) * var(--wakatime-table-font-scale));
+  color: var(--dsw-alias-label-primary);
+}
+
+.table th {
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 8px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  font: var(--dsw-font-xxs-strong-12);
+  font-size: calc(var(--dsw-font-xxs-strong-12-font-size) * var(--wakatime-table-font-scale));
+  line-height: calc(var(--dsw-font-xxs-strong-12-line-height) * var(--wakatime-table-font-scale));
+  color: var(--dsw-alias-label-tertiary);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.table td {
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 8px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l1);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.table tbody tr:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* 显示表格边框:改用分离边框模型,由表格自身画外框并给外圈加圆角
+   (折叠边框模型无法圆角),单元格只画内部横竖线,避免与外框重叠成双线 */
+.table[data-bordered='true'] {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 0.5px solid var(--dsw-alias-border-l1);
+  border-radius: var(--dsw-radius-md);
+  overflow: hidden;
+}
+
+.table[data-bordered='true'] th,
+.table[data-bordered='true'] td {
+  border-right: 0.5px solid var(--dsw-alias-border-l1);
+  border-bottom: 0.5px solid var(--dsw-alias-border-l1);
+}
+
+.table[data-bordered='true'] th {
+  border-color: var(--dsw-alias-border-l2);
+}
+
+/* 末列右边线交给表格外框,避免双线 */
+.table[data-bordered='true'] tr > *:last-child {
+  border-right: none;
+}
+
+/* 战绩表格:指标 / 数值 / 说明 三列;数值列用较强字设与等宽数字 */
+.statsTable {
+  table-layout: fixed;
+}
+
+.statsTable col:nth-child(1) {
+  width: 34%;
+}
+
+.statsTable col:nth-child(2) {
+  width: 26%;
+}
+
+.statsTable col:nth-child(3) {
+  width: 40%;
+}
+
+.statsTable td {
+  /* 行高下限沿用官方 40px, 内容需要换行时才增高 */
+  min-height: 40px;
+  padding: 7px 8px;
+  vertical-align: middle;
+}
+
+.statsTable td[data-column='metric'] {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.statsTable td[data-column='value'] {
+  font: var(--dsw-font-s-strong-14);
+  font-size: calc(var(--dsw-font-s-strong-14-font-size) * var(--wakatime-table-font-scale));
+  line-height: calc(var(--dsw-font-s-strong-14-line-height) * var(--wakatime-table-font-scale));
+  font-variant-numeric: tabular-nums;
+  color: var(--dsw-alias-label-primary);
+}
+
+.statsTable td[data-column='note'] {
+  color: var(--dsw-alias-label-tertiary);
+  white-space: normal;
+}
+
+/* 上报记录表格:固定布局,列宽由 colgroup 比例决定 */
+.logsTable {
+  table-layout: fixed;
+}
+
+/* 五列:时间 / 条数 / 结果 / 详情 / 操作,百分比合计 100 */
+.logsTable col:nth-child(1) {
+  width: 26%;
+}
+
+.logsTable col:nth-child(2) {
+  width: 12%;
+}
+
+.logsTable col:nth-child(3) {
+  width: 12%;
+}
+
+.logsTable col:nth-child(4) {
+  width: 40%;
+}
+
+/* 操作列必须留出按钮宽度:固定表格布局下缺省宽度的列会被压成 0,重试按钮被裁掉 */
+.logsTable col:nth-child(5) {
+  width: 10%;
+}
+
+.logsTable td[data-column='action'] {
+  padding: 0 6px;
+}
+
+/* 详情列内容较长(本批心跳的类别与项目/分支,失败行还带原因):允许换行而不是用省略号截断 */
+.logsTable td[data-column='detail'] {
+  min-height: 40px;
+  padding: 7px 8px;
+  vertical-align: middle;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 表单字段(官方 settings-form fields 范式) ---------- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* 字段之间才画分隔线,释放首个字段的额外纵向留白 */
+.field + .field {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.fieldLabel {
+  font: var(--dsw-font-xs-strong-13);
+  color: var(--dsw-alias-label-primary);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.input {
+  height: 34px;
+  padding: 0 12px;
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-layer-3);
+  font: var(--dsw-font-xs-13);
+  color: var(--dsw-alias-label-primary);
+}
+
+.input:focus-visible {
+  outline: none;
+  border-color: var(--dsw-alias-state-business-primary);
+}
+
+/* 档位切换条(滑块式二选一):轨道等分若干档,滑块按档位索引平移
+   轨道与滑块必须取在两套主题下都为实心的令牌: 浅色主题 bg-layer-1/2/3 全等于 #fff,
+   两者同用 layer 令牌会让滑块与轨道同色而完全看不见, 只剩文字变色 */
+.segmented {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 2px;
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-interactive-bg-hover-solid);
+}
+
+.segmentKnob {
+  box-sizing: border-box;
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / var(--segment-count, 2));
+  transform: translateX(calc(var(--segment-index, 0) * 100%));
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-sm);
+  background: var(--dsw-alias-button-elevated-fill);
+  box-shadow: var(--dsw-shadow-lv2);
+  transition: transform 160ms ease;
+}
+
+.segment {
+  position: relative;
+  z-index: 1;
+  height: 28px;
+  padding: 0 12px;
+  border: none;
+  background: none;
+  font: var(--dsw-font-xs-13);
+  color: var(--dsw-alias-label-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+
+.segment[data-active='true'] {
+  color: var(--dsw-alias-label-primary);
+}
+
+.segment:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 1px;
+  border-radius: var(--dsw-radius-sm);
+}
+
+.input::placeholder {
+  color: var(--dsw-alias-label-dimmed);
+}
+
+.inputNarrow {
+  flex: 0 1 120px;
+  min-width: 72px;
+}
+
+.credentialRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  row-gap: 8px;
+  min-width: 0;
+}
+
+/* 输入框给一个可换行的基准宽度:窄到放不下按钮时按钮换到下一行,而不是把输入框压没 */
+.credentialRow .input {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+/* ---------- 开关(照抄官方 Switch:36x20,aria-checked 驱动) ---------- */
+
+.switch {
+  box-sizing: border-box;
+  position: relative;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--dsw-alias-border-l3);
+  cursor: pointer;
+}
+
+.switch[aria-checked='true'] {
+  background: var(--dsw-alias-brand-primary);
+}
+
+.switch:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.switch:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}
+
+.thumb {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--dsw-alias-label-primary-foreground);
+  transition: transform 120ms ease;
+}
+
+.switch[aria-checked='false'] .thumb {
+  background: var(--dsw-alias-switch-thumb);
+}
+
+.switch[aria-checked='true'] .thumb {
+  transform: translateX(16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb {
+    transition: none;
+  }
+}
+
+/* ---------- 可折叠区块(官方 DisclosureRow 形态) ---------- */
+
+.disclosure {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+.disclosureRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 24px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--dsw-alias-label-tertiary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 100ms ease;
+}
+
+.disclosureRow:hover {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.disclosureRow:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 1px;
+  border-radius: var(--dsw-radius-xs);
+}
+
+.disclosureTitle {
+  font: var(--dsw-font-xxs-12);
+  color: inherit;
+}
+
+.chevron {
+  flex: none;
+  color: inherit;
+  transform: rotate(-90deg);
+  transition: transform 120ms ease;
+}
+
+.disclosureRow[aria-expanded='true'] .chevron {
+  transform: none;
+}
+
+.disclosureBody {
+  padding-top: 8px;
+  min-width: 0;
+}
+
+/* 旧版数据迁移入口: 与上报记录表格等宽的一行红字按钮, 迁移成功前常驻 */
+.legacyRow {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 6px;
+  border: none;
+  background: none;
+  color: var(--dsw-alias-state-error-primary);
+  font: var(--dsw-font-xxs-12);
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 100ms ease;
+}
+
+.legacyRow:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.legacyRow:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.legacyRow:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 1px;
+  border-radius: var(--dsw-radius-xs);
+}
+
+/* ---------- 提示(照抄官方 Toast:顶部居中、深色面、160/3000/1000ms) ---------- */
+
+.toast {
+  position: fixed;
+  top: 40px;
+  left: 50%;
+  z-index: 1100;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: min(640px, calc(100vw - 48px));
+  padding: 12px 16px;
+  border-radius: var(--dsw-radius-lg);
+  background: var(--dsw-alias-toast-bg);
+  color: var(--dsw-alias-toast-label);
+  font: var(--dsw-font-s-14);
+  box-shadow: var(--dsw-shadow-lv3);
+  transform: translateX(-50%);
+  animation:
+    dsh-toast-in 160ms ease-out,
+    dsh-toast-fade 1000ms ease var(--dsh-toast-hold, 3000ms) forwards;
+}
+
+.toastText {
+  min-width: 0;
+}
+
+/* 提示按语义着色: 成功 / 失败 / 中性提示共用同一形态, 只换圆点颜色 */
+.toastDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dsw-alias-label-tertiary);
+}
+
+.toast[data-kind='ok'] .toastDot {
+  background: var(--dsw-alias-state-success-primary);
+}
+
+.toast[data-kind='error'] .toastDot {
+  background: var(--dsw-alias-state-error-primary);
+}
+
+.toast[data-kind='info'] .toastDot {
+  background: var(--dsw-alias-state-business-primary);
+}
+
+@keyframes dsh-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes dsh-toast-fade {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: dsh-toast-fade 1000ms ease var(--dsh-toast-hold, 3000ms) forwards;
+  }
+}
+
+/* ---------- 宽度自适应(容器查询) ----------
+   宿主拖动宽度手柄调整对话区域宽度时,内容列宽度变化会命中以下规则:
+   优先保住数值列与状态列,信息列改为换行,列宽按可用宽度重新分配。 */
+
+@container wakatime-tab (max-width: 640px) {
+  .section {
+    gap: 8px;
+  }
+
+  /* 战绩表:略向说明列倾斜;上报表:略向时间列倾斜 */
+  .statsTable col:nth-child(1) {
+    width: 36%;
+  }
+
+  .statsTable col:nth-child(2) {
+    width: 28%;
+  }
+
+  .statsTable col:nth-child(3) {
+    width: 36%;
+  }
+
+  .logsTable col:nth-child(1) {
+    width: 24%;
+  }
+
+  .logsTable col:nth-child(2) {
+    width: 11%;
+  }
+
+  .logsTable col:nth-child(3) {
+    width: 11%;
+  }
+
+  .logsTable col:nth-child(4) {
+    width: 42%;
+  }
+
+  .logsTable col:nth-child(5) {
+    width: 12%;
+  }
+
+  /* 指标名与上报详情改为换行:窄宽度下宁可占两行,也不截断成无意义片段 */
+  .statsTable td[data-column='metric'] {
+    white-space: normal;
+  }
+
+  .logsTable td {
+    height: auto;
+    padding: 7px 8px;
+    white-space: normal;
+  }
+
+  .logsTable td:nth-child(4) {
+    overflow-wrap: anywhere;
+  }
+}
+
+@container wakatime-tab (max-width: 460px) {
+  .statsTable col:nth-child(1) {
+    width: 40%;
+  }
+
+  .statsTable col:nth-child(2) {
+    width: 30%;
+  }
+
+  .statsTable col:nth-child(3) {
+    width: 30%;
+  }
+
+  /* 极窄宽度下把时间列让给详情与操作列,避免重试按钮被压掉 */
+  .logsTable col:nth-child(1) {
+    width: 22%;
+  }
+
+  .logsTable col:nth-child(2) {
+    width: 10%;
+  }
+
+  .logsTable col:nth-child(3) {
+    width: 10%;
+  }
+
+  .logsTable col:nth-child(4) {
+    width: 44%;
+  }
+
+  .logsTable col:nth-child(5) {
+    width: 14%;
+  }
+
+  /* 数值列在极窄宽度下也允许换行,避免「平均输出速度」的单位被省略号截断 */
+  .statsTable td[data-column='value'] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* 单元格留白收紧,给文字腾出宽度 */
+  .table th,
+  .table td {
+    padding: 0 6px;
+  }
+
+  .statsTable td {
+    padding: 6px;
+  }
+
+  .logsTable td {
+    padding: 6px;
+  }
+}
+
+/* ---------- 配置两列分组 ---------- */
+
+.configGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 28px;
+  align-items: start;
+}
+
+.configGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.groupTitle {
+  font-size: var(--dsw-font-xxs-12);
+  font-weight: 600;
+  color: var(--dsw-alias-label-secondary);
+  letter-spacing: 0.02em;
+}
+
+@container wakatime-tab (max-width: 560px) {
+  .configGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
